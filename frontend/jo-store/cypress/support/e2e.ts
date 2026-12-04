@@ -21,5 +21,6 @@ beforeEach(() => {
     cy.task("resetSalesFixtures");
     cy.request("POST", "http://localhost:8081/api/v1/e2e/clock/reset");
   }
-  if (/analise-vendas/.test(Cypress.spec.relative)) cy.task("resetAnalyticsFixtures");
+  if (/analise-vendas/.test(Cypress.spec.relative))
+    cy.task("resetAnalyticsFixtures");
 });

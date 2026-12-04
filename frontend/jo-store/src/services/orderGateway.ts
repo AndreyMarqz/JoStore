@@ -1,5 +1,9 @@
 import { CustomerGatewayError } from "./customerGateway";
-import { mapAddressFromApi, mapAddressToApi, mapCardFromApi } from "./httpCustomerGateway";
+import {
+  mapAddressFromApi,
+  mapAddressToApi,
+  mapCardFromApi,
+} from "./httpCustomerGateway";
 import type { CardCreateInput, ClientAddressInput } from "../types/store";
 
 const apiBaseUrl =
@@ -40,7 +44,14 @@ export type ApiCart = {
   expiresAt: string | null;
   serverTime: string;
   expirationWarning: boolean;
-  removedItems: Array<{ id: string; productId: string; name: string; size: string; quantity: number; reason: string }>;
+  removedItems: Array<{
+    id: string;
+    productId: string;
+    name: string;
+    size: string;
+    quantity: number;
+    reason: string;
+  }>;
 };
 export type ApiCoupon = {
   id: string;
@@ -60,11 +71,30 @@ export type CardPayment = { cardId: string; amount: number };
 export type ApiOrder = {
   id: string;
   code: string;
-  status: "EM_PROCESSAMENTO" | "APROVADA" | "REPROVADA" | "EM_TRANSPORTE" | "ENTREGUE" | "EM_TROCA" | "TROCA_AUTORIZADA" | "TROCADO";
+  status:
+    | "EM_PROCESSAMENTO"
+    | "APROVADA"
+    | "REPROVADA"
+    | "EM_TRANSPORTE"
+    | "ENTREGUE"
+    | "EM_TROCA"
+    | "TROCA_AUTORIZADA"
+    | "TROCADO";
   items: ApiCartItem[];
-  deliveryAddress: { id: string; street: string; number: string; city: string; state: string };
+  deliveryAddress: {
+    id: string;
+    street: string;
+    number: string;
+    city: string;
+    state: string;
+  };
   payments: Array<{ cardId: string; description: string; amount: number }>;
-  history: Array<{ status: string; actor: string; description: string; occurredAt: string }>;
+  history: Array<{
+    status: string;
+    actor: string;
+    description: string;
+    occurredAt: string;
+  }>;
   createdAt: string;
   subtotal: number;
   shipping: number;
@@ -73,11 +103,50 @@ export type ApiOrder = {
   generatedExchangeCoupon?: ApiCoupon | null;
 };
 export type ApiExchange = {
-  id: string; orderId: string; orderCode: string; customerId: string;
-  status: "EM_TROCA" | "TROCA_AUTORIZADA" | "TROCADO"; fullOrder: boolean; couponId: string | null;
-  items: Array<{ orderItemId: string; quantity: number; name: string; size: string; unitPrice: number; restock: boolean | null }>;
+  id: string;
+  orderId: string;
+  orderCode: string;
+  customerId: string;
+  status: "EM_TROCA" | "TROCA_AUTORIZADA" | "TROCADO";
+  fullOrder: boolean;
+  couponId: string | null;
+  items: Array<{
+    orderItemId: string;
+    quantity: number;
+    name: string;
+    size: string;
+    unitPrice: number;
+    restock: boolean | null;
+  }>;
 };
-export type ApiNotification = { id: string; message: string; createdAt: string; readAt: string | null };
+export type ApiNotification = {
+  id: string;
+  message: string;
+  createdAt: string;
+  readAt: string | null;
+};
+export type ApiAssistantProduct = {
+  id: string;
+  name: string;
+  categoryName: string;
+  description: string;
+  price: number;
+  imageUrl: string | null;
+  sizes: string[];
+};
+export type ApiAssistantMessage = {
+  conversationId: string;
+  messageId: string;
+  answer: string;
+  recommendations: ApiAssistantProduct[];
+  createdAt: string;
+};
+export type ApiCustomerPreference = {
+  categoryId: string;
+  categoryName: string;
+  selected: boolean;
+  score: number;
+};
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response;
@@ -110,32 +179,139 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
   if (response.status === 204) return undefined as T;
   const body = await response.text();
-  return body ? JSON.parse(body) as T : undefined as T;
+  return body ? (JSON.parse(body) as T) : (undefined as T);
 }
 
 export const orderGateway = {
-  checkoutAddress: async (customerId: string, input: ClientAddressInput, saveToProfile: boolean) => mapAddressFromApi(await request<Parameters<typeof mapAddressFromApi>[0]>(`/customers/${customerId}/checkout/addresses?saveToProfile=${saveToProfile}`, { method: "POST", body: JSON.stringify(mapAddressToApi(input)) })),
-  checkoutCard: async (customerId: string, input: CardCreateInput, saveToProfile: boolean) => mapCardFromApi(await request<Parameters<typeof mapCardFromApi>[0]>(`/customers/${customerId}/checkout/cards?saveToProfile=${saveToProfile}`, { method: "POST", body: JSON.stringify({ ...input, brand: ({ Visa: "VISA", Mastercard: "MASTERCARD", Elo: "ELO", "American Express": "AMERICAN_EXPRESS" } as Record<string,string>)[input.brand] }) })),
-  listOrders: (customerId?: string, status = "", code = "", page = 0) => request<{ content: ApiOrder[]; totalPages: number }>(customerId
-    ? `/customers/${customerId}/orders?size=20&page=${page}`
-    : `/orders?size=20&page=${page}&status=${encodeURIComponent(status)}&code=${encodeURIComponent(code)}`),
-  getOrder: (customerId: string, id: string) => request<ApiOrder>(`/customers/${customerId}/orders/${id}`),
-  dispatch: (id: string) => request<ApiOrder>(`/orders/${id}/dispatch`, { method: "POST" }),
-  deliver: (id: string) => request<ApiOrder>(`/orders/${id}/delivery-confirmation`, { method: "POST" }),
-  exchanges: (customerId?: string) => request<ApiExchange[]>(customerId ? `/customers/${customerId}/exchanges` : "/exchanges"),
-  requestExchange: (customerId: string, orderId: string, items: Array<{ orderItemId: string; quantity: number }>) => request<ApiExchange>(`/customers/${customerId}/orders/${orderId}/exchanges`, { method: "POST", body: JSON.stringify({ items }) }),
-  authorize: (id: string) => request<ApiExchange>(`/exchanges/${id}/authorize`, { method: "POST" }),
-  receive: (id: string, items: Array<{ orderItemId: string; restock: boolean }>) => request<ApiExchange>(`/exchanges/${id}/receipt-confirmation`, { method: "POST", body: JSON.stringify({ items }) }),
-  notifications: (id: string) => request<ApiNotification[]>(`/customers/${id}/notifications`),
-  readNotification: (customerId: string, id: string) => request<void>(`/customers/${customerId}/notifications/${id}/read`, { method: "PATCH" }),
+  assistantPreferences: (customerId: string) =>
+    request<ApiCustomerPreference[]>(
+      `/customers/${customerId}/assistant/preferences`,
+    ),
+  updateAssistantPreferences: (customerId: string, categoryIds: string[]) =>
+    request<ApiCustomerPreference[]>(
+      `/customers/${customerId}/assistant/preferences`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ categoryIds }),
+      },
+    ),
+  askAssistant: (
+    customerId: string,
+    message: string,
+    conversationId?: string | null,
+  ) =>
+    request<ApiAssistantMessage>(
+      `/customers/${customerId}/assistant/messages`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          message,
+          conversationId: conversationId ?? null,
+        }),
+      },
+    ),
+  rateAssistantMessage: (
+    customerId: string,
+    messageId: string,
+    useful: boolean,
+  ) =>
+    request<void>(
+      `/customers/${customerId}/assistant/messages/${messageId}/feedback`,
+      {
+        method: "POST",
+        body: JSON.stringify({ useful }),
+      },
+    ),
+  checkoutAddress: async (
+    customerId: string,
+    input: ClientAddressInput,
+    saveToProfile: boolean,
+  ) =>
+    mapAddressFromApi(
+      await request<Parameters<typeof mapAddressFromApi>[0]>(
+        `/customers/${customerId}/checkout/addresses?saveToProfile=${saveToProfile}`,
+        { method: "POST", body: JSON.stringify(mapAddressToApi(input)) },
+      ),
+    ),
+  checkoutCard: async (
+    customerId: string,
+    input: CardCreateInput,
+    saveToProfile: boolean,
+  ) =>
+    mapCardFromApi(
+      await request<Parameters<typeof mapCardFromApi>[0]>(
+        `/customers/${customerId}/checkout/cards?saveToProfile=${saveToProfile}`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            ...input,
+            brand: (
+              {
+                Visa: "VISA",
+                Mastercard: "MASTERCARD",
+                Elo: "ELO",
+                "American Express": "AMERICAN_EXPRESS",
+              } as Record<string, string>
+            )[input.brand],
+          }),
+        },
+      ),
+    ),
+  listOrders: (customerId?: string, status = "", code = "", page = 0) =>
+    request<{ content: ApiOrder[]; totalPages: number }>(
+      customerId
+        ? `/customers/${customerId}/orders?size=20&page=${page}`
+        : `/orders?size=20&page=${page}&status=${encodeURIComponent(status)}&code=${encodeURIComponent(code)}`,
+    ),
+  getOrder: (customerId: string, id: string) =>
+    request<ApiOrder>(`/customers/${customerId}/orders/${id}`),
+  dispatch: (id: string) =>
+    request<ApiOrder>(`/orders/${id}/dispatch`, { method: "POST" }),
+  deliver: (id: string) =>
+    request<ApiOrder>(`/orders/${id}/delivery-confirmation`, {
+      method: "POST",
+    }),
+  exchanges: (customerId?: string) =>
+    request<ApiExchange[]>(
+      customerId ? `/customers/${customerId}/exchanges` : "/exchanges",
+    ),
+  requestExchange: (
+    customerId: string,
+    orderId: string,
+    items: Array<{ orderItemId: string; quantity: number }>,
+  ) =>
+    request<ApiExchange>(
+      `/customers/${customerId}/orders/${orderId}/exchanges`,
+      { method: "POST", body: JSON.stringify({ items }) },
+    ),
+  authorize: (id: string) =>
+    request<ApiExchange>(`/exchanges/${id}/authorize`, { method: "POST" }),
+  receive: (
+    id: string,
+    items: Array<{ orderItemId: string; restock: boolean }>,
+  ) =>
+    request<ApiExchange>(`/exchanges/${id}/receipt-confirmation`, {
+      method: "POST",
+      body: JSON.stringify({ items }),
+    }),
+  notifications: (id: string) =>
+    request<ApiNotification[]>(`/customers/${id}/notifications`),
+  readNotification: (customerId: string, id: string) =>
+    request<void>(`/customers/${customerId}/notifications/${id}/read`, {
+      method: "PATCH",
+    }),
   listProducts: () => request<ApiProduct[]>("/products"),
-  listProductCategories: () => request<ApiProductCategory[]>("/product-categories"),
+  listProductCategories: () =>
+    request<ApiProductCategory[]>("/product-categories"),
   salesHistory: (startDate: string, endDate: string, categoryIds: string[]) => {
     const query = new URLSearchParams({ startDate, endDate });
     categoryIds.forEach((id) => query.append("categoryIds", id));
-    return request<ApiSalesHistory>(`/admin/sales-history?${query.toString()}`, {
-      headers: { "X-JoStore-Role": "ADMINISTRADOR" },
-    });
+    return request<ApiSalesHistory>(
+      `/admin/sales-history?${query.toString()}`,
+      {
+        headers: { "X-JoStore-Role": "ADMINISTRADOR" },
+      },
+    );
   },
   getCart: (customerId: string) =>
     request<ApiCart>(`/customers/${customerId}/cart`),

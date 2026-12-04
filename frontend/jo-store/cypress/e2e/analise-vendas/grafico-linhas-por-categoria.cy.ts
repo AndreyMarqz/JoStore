@@ -1,5 +1,5 @@
 // Pausas intencionais para que a apresentação acompanhe cada ação no runner.
-const presentationDelay = 1600;
+const presentationDelay = Number(Cypress.expose("uiActionDelayMs") ?? 3000);
 const categories = {
   camisas: "40000000-0000-0000-0000-000000000001",
   camisetas: "40000000-0000-0000-0000-000000000002",
@@ -42,13 +42,15 @@ describe("Análise de vendas — gráfico de linhas por categoria", () => {
     selectCategory(categories.camisas);
     fillPeriod();
     submitHistory();
-    cy.wait("@salesHistory").its("response.body").then((body) => {
-      expect(body.total).to.equal(539.7);
-      expect(body.points).to.deep.include.members([
-        { month: "1/2026", values: { [categories.camisas]: 379.8 } },
-        { month: "2/2026", values: { [categories.camisas]: 159.9 } },
-      ]);
-    });
+    cy.wait("@salesHistory")
+      .its("response.body")
+      .then((body) => {
+        expect(body.total).to.equal(539.7);
+        expect(body.points).to.deep.include.members([
+          { month: "1/2026", values: { [categories.camisas]: 379.8 } },
+          { month: "2/2026", values: { [categories.camisas]: 159.9 } },
+        ]);
+      });
     cy.wait(presentationDelay);
     cy.get('[data-cy="sales-analysis-chart"]').should("be.visible");
     cy.get('[data-cy="sales-analysis-total"]').should("contain", "539,70");
@@ -64,8 +66,12 @@ describe("Análise de vendas — gráfico de linhas por categoria", () => {
     cy.wait(presentationDelay);
     cy.get('[data-cy="sales-analysis-chart"]').should("be.visible");
     cy.get('[data-cy="sales-analysis-total"]').should("contain", "759,60");
-    cy.get('[data-cy="sales-analysis-chart"]').contains("Camisas").should("be.visible");
-    cy.get('[data-cy="sales-analysis-chart"]').contains("Vestidos").should("be.visible");
+    cy.get('[data-cy="sales-analysis-chart"]')
+      .contains("Camisas")
+      .should("be.visible");
+    cy.get('[data-cy="sales-analysis-chart"]')
+      .contains("Vestidos")
+      .should("be.visible");
   });
 
   it("Cenário 3 — apresenta o resultado em gráfico de linhas, por mês e com valores em reais", () => {
@@ -77,9 +83,15 @@ describe("Análise de vendas — gráfico de linhas por categoria", () => {
     cy.wait("@salesHistory");
     cy.wait(presentationDelay);
     cy.get('[data-cy="sales-analysis-chart"]').should("be.visible");
-    cy.get('[data-cy="sales-analysis-chart"] svg path.recharts-line-curve').should("have.length", 2);
-    cy.get('[data-cy="sales-analysis-chart"]').contains("1/2026").should("be.visible");
-    cy.get('[data-cy="sales-analysis-chart"]').contains("R$").should("be.visible");
+    cy.get(
+      '[data-cy="sales-analysis-chart"] svg path.recharts-line-curve',
+    ).should("have.length", 2);
+    cy.get('[data-cy="sales-analysis-chart"]')
+      .contains("1/2026")
+      .should("be.visible");
+    cy.get('[data-cy="sales-analysis-chart"]')
+      .contains("R$")
+      .should("be.visible");
   });
 
   it("Cenário 4 — altera a data inicial ou final e atualiza o resultado do gráfico", () => {
@@ -113,7 +125,9 @@ describe("Análise de vendas — gráfico de linhas por categoria", () => {
     cy.task("markAnalyticsOrderDelivered");
     cy.wait(presentationDelay);
     submitHistory("updatedHistory");
-    cy.wait("@updatedHistory").its("response.body.total").should("equal", 729.6);
+    cy.wait("@updatedHistory")
+      .its("response.body.total")
+      .should("equal", 729.6);
     cy.wait(presentationDelay);
     cy.get('[data-cy="sales-analysis-total"]').should("contain", "729,60");
   });
@@ -123,7 +137,9 @@ describe("Análise de vendas — gráfico de linhas por categoria", () => {
     selectCategory(categories.camisas);
     fillPeriod();
     submitHistory("administratorHistory");
-    cy.wait("@administratorHistory").its("response.statusCode").should("equal", 200);
+    cy.wait("@administratorHistory")
+      .its("response.statusCode")
+      .should("equal", 200);
     cy.wait(presentationDelay);
     cy.get('[data-cy="sales-analysis-chart"]').should("be.visible");
     cy.intercept("GET", "**/admin/sales-history*", (request) => {
@@ -131,10 +147,14 @@ describe("Análise de vendas — gráfico de linhas por categoria", () => {
       request.continue();
     }).as("forbiddenHistory");
     cy.get('[data-cy="sales-analysis-submit"]').click();
-    cy.wait("@forbiddenHistory").its("response.statusCode").should("equal", 403);
+    cy.wait("@forbiddenHistory")
+      .its("response.statusCode")
+      .should("equal", 403);
     cy.wait(presentationDelay);
-    cy.get('[data-cy="sales-analysis"] [role="alert"]')
-      .should("contain", "somente para o perfil administrador");
+    cy.get('[data-cy="sales-analysis"] [role="alert"]').should(
+      "contain",
+      "somente para o perfil administrador",
+    );
   });
 
   it("Cenário 8 — responde a consulta do histórico em até um segundo", () => {
@@ -144,7 +164,9 @@ describe("Análise de vendas — gráfico de linhas por categoria", () => {
     fillPeriod();
     cy.intercept("GET", "**/admin/sales-history*").as("performanceHistory");
     let startedAt = 0;
-    cy.then(() => { startedAt = Date.now(); });
+    cy.then(() => {
+      startedAt = Date.now();
+    });
     cy.get('[data-cy="sales-analysis-submit"]').click();
     cy.wait("@performanceHistory").then((interception) => {
       expect(Date.now() - startedAt).to.be.lessThan(1000);

@@ -5,8 +5,9 @@ import java.util.UUID;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
-@EqualsAndHashCode @NoArgsConstructor
+@EqualsAndHashCode
+@NoArgsConstructor
 public class OrderCouponId implements Serializable {
-    private UUID order;
-    private UUID coupon;
+  private UUID order;
+  private UUID coupon;
 }

@@ -13,7 +13,7 @@ declare global {
   }
 }
 
-const delay = () => Number(Cypress.expose("uiActionDelayMs") ?? 1200);
+const delay = () => Number(Cypress.expose("uiActionDelayMs") ?? 3000);
 
 // Consultar novamente depois da pausa: a API pode atualizar ou remover o elemento.
 // Não devolver o elemento clicado, pois uma navegação/transição pode desmontá-lo.
@@ -26,7 +26,7 @@ Cypress.Commands.add("slowClick", (selector) => {
 Cypress.Commands.add("slowType", (selector, value) => {
   cy.wait(delay());
   cy.get(selector).should("be.visible").clear();
-  cy.get(selector).type(value, { delay: 45 });
+  cy.get(selector).type(value, { delay: 100 });
   cy.wait(delay());
   return cy.wrap(null, { log: false });
 });

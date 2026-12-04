@@ -7,65 +7,67 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jostore.dev.dto.responses.CustomerResponseDto;
+import com.jostore.dev.dto.responses.PhoneResponseDto;
+import com.jostore.dev.exception.ApiExceptionHandler;
+import com.jostore.dev.model.enums.CustomerStatusEnum;
+import com.jostore.dev.model.enums.GenderEnum;
+import com.jostore.dev.model.enums.PhoneTypeEnum;
+import com.jostore.dev.service.CustomerService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.jostore.dev.dto.responses.CustomerResponseDto;
-import com.jostore.dev.exception.ApiExceptionHandler;
-import com.jostore.dev.model.enums.CustomerStatusEnum;
-import com.jostore.dev.model.enums.GenderEnum;
-import com.jostore.dev.model.enums.PhoneTypeEnum;
-import com.jostore.dev.dto.responses.PhoneResponseDto;
-import com.jostore.dev.service.CustomerService;
-
 class CustomerControllerTest {
 
-    private MockMvc mockMvc;
-    private CustomerService customerService;
+  private MockMvc mockMvc;
+  private CustomerService customerService;
 
-    @BeforeEach
-    void setUp() {
-        customerService = org.mockito.Mockito.mock(CustomerService.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new CustomerController(customerService))
-                .setControllerAdvice(new ApiExceptionHandler())
-                .build();
-    }
+  @BeforeEach
+  void setUp() {
+    customerService = org.mockito.Mockito.mock(CustomerService.class);
+    mockMvc =
+        MockMvcBuilders.standaloneSetup(new CustomerController(customerService))
+            .setControllerAdvice(new ApiExceptionHandler())
+            .build();
+  }
 
-    @Test
-    void shouldRegisterCustomerWithRequiredAddressPurposes() throws Exception {
-        UUID customerId = UUID.randomUUID();
-        CustomerResponseDto response = new CustomerResponseDto(
-                customerId,
-                "CLI-000001",
-                "Ana Cliente da Silva",
-                "12345678901",
-                GenderEnum.FEMININO,
-                LocalDate.of(1999, 3, 15),
-                new PhoneResponseDto(PhoneTypeEnum.CELULAR, "11", "999999999"),
-                "ana@example.com",
-                CustomerStatusEnum.ATIVO,
-                List.of(),
-                List.of());
-        given(customerService.register(any())).willReturn(response);
+  @Test
+  void shouldRegisterCustomerWithRequiredAddressPurposes() throws Exception {
+    UUID customerId = UUID.randomUUID();
+    CustomerResponseDto response =
+        new CustomerResponseDto(
+            customerId,
+            "CLI-000001",
+            "Ana Cliente da Silva",
+            "12345678901",
+            GenderEnum.FEMININO,
+            LocalDate.of(1999, 3, 15),
+            new PhoneResponseDto(PhoneTypeEnum.CELULAR, "11", "999999999"),
+            "ana@example.com",
+            CustomerStatusEnum.ATIVO,
+            List.of(),
+            List.of());
+    given(customerService.register(any())).willReturn(response);
 
-        mockMvc.perform(post("/api/v1/customers")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(validRegistrationJson()))
-                .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/api/v1/customers/" + customerId))
-                .andExpect(jsonPath("$.code").value("CLI-000001"))
-                .andExpect(jsonPath("$.status").value("ATIVO"));
-    }
+    mockMvc
+        .perform(
+            post("/api/v1/customers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(validRegistrationJson()))
+        .andExpect(status().isCreated())
+        .andExpect(header().string("Location", "/api/v1/customers/" + customerId))
+        .andExpect(jsonPath("$.code").value("CLI-000001"))
+        .andExpect(jsonPath("$.status").value("ATIVO"));
+  }
 
-    private String validRegistrationJson() {
-        return """
+  private String validRegistrationJson() {
+    return """
                 {
                   "fullName": "Ana Cliente da Silva",
                   "cpf": "12345678901",
@@ -90,5 +92,5 @@ class CustomerControllerTest {
                   }]
                 }
                 """;
-    }
+  }
 }

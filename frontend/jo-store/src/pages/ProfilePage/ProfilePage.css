@@ -23,7 +23,8 @@
 .profile-page--password .profile-content > .profile-panel:nth-of-type(3),
 .profile-page--addresses .profile-content > .profile-panel:nth-of-type(4),
 .profile-page--cards .profile-content > .profile-panel:nth-of-type(5),
-.profile-page--orders .profile-content > .profile-panel:nth-of-type(6) {
+.profile-page--preferences .profile-content > .profile-panel:nth-of-type(6),
+.profile-page--orders .profile-content > .profile-panel:nth-of-type(7) {
   display: block;
 }
 
@@ -425,6 +426,38 @@
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.assistant-preferences-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.assistant-preference-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  background: var(--color-base);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.assistant-preference-option:has(input:checked) {
+  border-color: var(--color-text);
+  background: var(--color-accent-soft);
+  font-weight: 600;
+}
+
+.assistant-preference-option input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-text);
 }
 
 .orders-list {

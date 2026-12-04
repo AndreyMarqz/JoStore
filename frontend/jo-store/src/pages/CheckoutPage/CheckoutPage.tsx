@@ -75,13 +75,15 @@ export function CheckoutPage({
   onConfirmPurchase,
 }: CheckoutPageProps) {
   const customerGateway = useCustomerGateway();
-  const [temporaryAddresses, setTemporaryAddresses] = useState<ClientAddress[]>([]);
+  const [temporaryAddresses, setTemporaryAddresses] = useState<ClientAddress[]>(
+    [],
+  );
   const [temporaryCards, setTemporaryCards] = useState<ClientCard[]>([]);
   const [saveAddressToProfile, setSaveAddressToProfile] = useState(true);
   const [saveCardToProfile, setSaveCardToProfile] = useState(true);
   const allCards = [...client.cards, ...temporaryCards];
-  const deliveryAddresses = [...client.addresses, ...temporaryAddresses].filter((address) =>
-    address.roles.includes("Entrega"),
+  const deliveryAddresses = [...client.addresses, ...temporaryAddresses].filter(
+    (address) => address.roles.includes("Entrega"),
   );
   const [selectedCardIds, setSelectedCardIds] = useState<string[]>(() =>
     client.cards.filter((card) => card.preferred).map((card) => card.id),
@@ -201,11 +203,20 @@ export function CheckoutPage({
 
     try {
       if (!editingCardId && !saveCardToProfile) {
-        const card = await orderGateway.checkoutCard(client.id, cardForm, false);
-        setTemporaryCards(current => [...current, card]);
-        setSelectedCardIds(current => [...current, card.id]);
-        setCardForm(emptyCardForm); setIsAddingCard(false);
-        onShowToast({ variant: "success", title: "Cartão salvo", message: "Cartão disponível somente nesta compra." });
+        const card = await orderGateway.checkoutCard(
+          client.id,
+          cardForm,
+          false,
+        );
+        setTemporaryCards((current) => [...current, card]);
+        setSelectedCardIds((current) => [...current, card.id]);
+        setCardForm(emptyCardForm);
+        setIsAddingCard(false);
+        onShowToast({
+          variant: "success",
+          title: "Cartão salvo",
+          message: "Cartão disponível somente nesta compra.",
+        });
         return;
       }
       let updatedClient = editingCardId
@@ -283,10 +294,20 @@ export function CheckoutPage({
           : addressForm.complement,
       };
       if (!editingAddressId && !saveAddressToProfile) {
-        const address = await orderGateway.checkoutAddress(client.id, addressPayload, false);
-        setTemporaryAddresses(current => [...current, address]); setSelectedAddressId(address.id);
-        setAddressForm(createEmptyAddress()); setIsAddingAddress(false);
-        onShowToast({ variant: "success", title: "Endereço salvo", message: "Endereço disponível somente nesta compra." });
+        const address = await orderGateway.checkoutAddress(
+          client.id,
+          addressPayload,
+          false,
+        );
+        setTemporaryAddresses((current) => [...current, address]);
+        setSelectedAddressId(address.id);
+        setAddressForm(createEmptyAddress());
+        setIsAddingAddress(false);
+        onShowToast({
+          variant: "success",
+          title: "Endereço salvo",
+          message: "Endereço disponível somente nesta compra.",
+        });
         return;
       }
       const updatedClient = editingAddressId
@@ -379,12 +400,16 @@ export function CheckoutPage({
       return;
     }
 
-    const cardPayments = finalTotal === 0 ? [] : selectedCards.map((card) => ({
-      cardId: card.id,
-      amount: Number((cardAmounts[card.id] ?? "").replace(",", ".")),
-    }));
+    const cardPayments =
+      finalTotal === 0
+        ? []
+        : selectedCards.map((card) => ({
+            cardId: card.id,
+            amount: Number((cardAmounts[card.id] ?? "").replace(",", ".")),
+          }));
 
-    if (finalTotal > 0 &&
+    if (
+      finalTotal > 0 &&
       cardPayments.some(
         (payment) => !Number.isFinite(payment.amount) || payment.amount <= 0,
       )
@@ -605,7 +630,17 @@ export function CheckoutPage({
                     Tornar este cartão preferencial
                   </label>
                 ) : null}
-                {!editingCardId && <label><input data-cy="save-card-profile" type="checkbox" checked={saveCardToProfile} onChange={e => setSaveCardToProfile(e.target.checked)} />Salvar cartão no meu perfil</label>}
+                {!editingCardId && (
+                  <label>
+                    <input
+                      data-cy="save-card-profile"
+                      type="checkbox"
+                      checked={saveCardToProfile}
+                      onChange={(e) => setSaveCardToProfile(e.target.checked)}
+                    />
+                    Salvar cartão no meu perfil
+                  </label>
+                )}
                 <button type="submit" className="checkout-inline-submit">
                   Salvar cartão
                 </button>
@@ -892,7 +927,19 @@ export function CheckoutPage({
                     }))
                   }
                 />
-                {!editingAddressId && <label><input data-cy="save-address-profile" type="checkbox" checked={saveAddressToProfile} onChange={e => setSaveAddressToProfile(e.target.checked)} />Salvar endereço no meu perfil</label>}
+                {!editingAddressId && (
+                  <label>
+                    <input
+                      data-cy="save-address-profile"
+                      type="checkbox"
+                      checked={saveAddressToProfile}
+                      onChange={(e) =>
+                        setSaveAddressToProfile(e.target.checked)
+                      }
+                    />
+                    Salvar endereço no meu perfil
+                  </label>
+                )}
                 <button type="submit" className="checkout-inline-submit">
                   Salvar endereço
                 </button>

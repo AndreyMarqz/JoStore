@@ -200,164 +200,165 @@ export function SalesPanel({ customerId }: { customerId?: string }) {
       {activeView === "orders" && orders.length === 0 && (
         <p>Nenhum pedido encontrado.</p>
       )}
-      {activeView === "orders" && orders.map((order) => (
-        <article
-          className="sales-card"
-          key={order.id}
-          data-cy={`order-${order.id}`}
-        >
-          <header>
-            <h3>Pedido {order.code}</h3>
-            <strong data-cy="order-status">{label(order.status)}</strong>
-          </header>
-          <p>
-            {new Date(order.createdAt).toLocaleString("pt-BR")} · Total{" "}
-            {money(order.total)} · Frete {money(order.shipping)}
-          </p>
-          <p>
-            {order.deliveryAddress.street}, {order.deliveryAddress.number} —{" "}
-            {order.deliveryAddress.city}/{order.deliveryAddress.state}
-          </p>
-          {order.items.map((item) => {
-            const used = exchanges
-              .filter((e) => e.orderId === order.id)
-              .flatMap((e) => e.items)
-              .filter((i) => i.orderItemId === item.id)
-              .reduce((n, i) => n + i.quantity, 0);
-            const available = item.quantity - used;
-            return (
-              <div className="sales-item" key={item.id}>
-                <span>
-                  {item.product.name} · {item.size} · {item.quantity} peça(s) ·{" "}
-                  {money(item.total)}
-                </span>
-                {!admin && order.status === "ENTREGUE" && available > 0 && (
-                  <label>
-                    Quantidade para troca
-                    <input
-                      data-cy={`exchange-quantity-${item.id}`}
-                      type="number"
-                      min="0"
-                      max={available}
-                      value={selection[item.id] ?? ""}
-                      onChange={(e) =>
-                        setSelection({
-                          ...selection,
-                          [item.id]:
-                            e.target.value === ""
-                              ? ""
-                              : Math.max(
-                                  0,
-                                  Math.min(available, Number(e.target.value)),
-                                ),
-                        })
-                      }
-                    />
-                  </label>
-                )}
-              </div>
-            );
-          })}
-          {order.generatedExchangeCoupon && (
-            <p data-cy="difference-coupon">
-              Cupom de diferença: {order.generatedExchangeCoupon.code} —{" "}
-              {money(order.generatedExchangeCoupon.value)}
+      {activeView === "orders" &&
+        orders.map((order) => (
+          <article
+            className="sales-card"
+            key={order.id}
+            data-cy={`order-${order.id}`}
+          >
+            <header>
+              <h3>Pedido {order.code}</h3>
+              <strong data-cy="order-status">{label(order.status)}</strong>
+            </header>
+            <p>
+              {new Date(order.createdAt).toLocaleString("pt-BR")} · Total{" "}
+              {money(order.total)} · Frete {money(order.shipping)}
             </p>
-          )}
-          <div className="sales-actions">
-            {admin && order.status === "APROVADA" && (
-              <button
-                data-cy="dispatch-order"
-                disabled={busy}
-                onClick={() =>
-                  void action(
-                    () => orderGateway.dispatch(order.id),
-                    "Pedido em transporte.",
-                  )
-                }
-              >
-                Despachar pedido
-              </button>
+            <p>
+              {order.deliveryAddress.street}, {order.deliveryAddress.number} —{" "}
+              {order.deliveryAddress.city}/{order.deliveryAddress.state}
+            </p>
+            {order.items.map((item) => {
+              const used = exchanges
+                .filter((e) => e.orderId === order.id)
+                .flatMap((e) => e.items)
+                .filter((i) => i.orderItemId === item.id)
+                .reduce((n, i) => n + i.quantity, 0);
+              const available = item.quantity - used;
+              return (
+                <div className="sales-item" key={item.id}>
+                  <span>
+                    {item.product.name} · {item.size} · {item.quantity} peça(s)
+                    · {money(item.total)}
+                  </span>
+                  {!admin && order.status === "ENTREGUE" && available > 0 && (
+                    <label>
+                      Quantidade para troca
+                      <input
+                        data-cy={`exchange-quantity-${item.id}`}
+                        type="number"
+                        min="0"
+                        max={available}
+                        value={selection[item.id] ?? ""}
+                        onChange={(e) =>
+                          setSelection({
+                            ...selection,
+                            [item.id]:
+                              e.target.value === ""
+                                ? ""
+                                : Math.max(
+                                    0,
+                                    Math.min(available, Number(e.target.value)),
+                                  ),
+                          })
+                        }
+                      />
+                    </label>
+                  )}
+                </div>
+              );
+            })}
+            {order.generatedExchangeCoupon && (
+              <p data-cy="difference-coupon">
+                Cupom de diferença: {order.generatedExchangeCoupon.code} —{" "}
+                {money(order.generatedExchangeCoupon.value)}
+              </p>
             )}
-            {admin && order.status === "EM_TRANSPORTE" && (
-              <button
-                data-cy="deliver-order"
-                disabled={busy}
-                onClick={() =>
-                  void action(
-                    () => orderGateway.deliver(order.id),
-                    "Entrega confirmada.",
-                  )
-                }
-              >
-                Confirmar entrega
-              </button>
-            )}
-            {!admin && (
-              <button
-                data-cy="request-exchange"
-                disabled={
-                  busy ||
-                  order.status !== "ENTREGUE" ||
-                  !order.items.some((i) => Number(selection[i.id] ?? 0) > 0)
-                }
-                onClick={() =>
-                  void action(
-                    () =>
-                      orderGateway.requestExchange(
-                        customerId!,
-                        order.id,
-                        order.items
-                          .filter((i) => Number(selection[i.id] ?? 0) > 0)
-                          .map((i) => ({
-                            orderItemId: i.id,
-                            quantity: Number(selection[i.id]),
-                          })),
-                      ),
-                    "Troca solicitada.",
-                  )
-                }
-              >
-                Solicitar troca dos itens selecionados
-              </button>
-            )}
-            {!admin &&
-              order.status === "ENTREGUE" &&
-              !exchanges.some((e) => e.orderId === order.id) && (
+            <div className="sales-actions">
+              {admin && order.status === "APROVADA" && (
                 <button
-                  data-cy="exchange-full-order"
+                  data-cy="dispatch-order"
                   disabled={busy}
+                  onClick={() =>
+                    void action(
+                      () => orderGateway.dispatch(order.id),
+                      "Pedido em transporte.",
+                    )
+                  }
+                >
+                  Despachar pedido
+                </button>
+              )}
+              {admin && order.status === "EM_TRANSPORTE" && (
+                <button
+                  data-cy="deliver-order"
+                  disabled={busy}
+                  onClick={() =>
+                    void action(
+                      () => orderGateway.deliver(order.id),
+                      "Entrega confirmada.",
+                    )
+                  }
+                >
+                  Confirmar entrega
+                </button>
+              )}
+              {!admin && (
+                <button
+                  data-cy="request-exchange"
+                  disabled={
+                    busy ||
+                    order.status !== "ENTREGUE" ||
+                    !order.items.some((i) => Number(selection[i.id] ?? 0) > 0)
+                  }
                   onClick={() =>
                     void action(
                       () =>
                         orderGateway.requestExchange(
                           customerId!,
                           order.id,
-                          order.items.map((i) => ({
-                            orderItemId: i.id,
-                            quantity: i.quantity,
-                          })),
+                          order.items
+                            .filter((i) => Number(selection[i.id] ?? 0) > 0)
+                            .map((i) => ({
+                              orderItemId: i.id,
+                              quantity: Number(selection[i.id]),
+                            })),
                         ),
-                      "Troca integral solicitada.",
+                      "Troca solicitada.",
                     )
                   }
                 >
-                  Trocar toda a compra
+                  Solicitar troca dos itens selecionados
                 </button>
               )}
-          </div>
-          <details>
-            <summary>Histórico do pedido</summary>
-            <ol>
-              {order.history.map((h, i) => (
-                <li key={i}>
-                  {label(h.status)} — {h.description} ({h.actor})
-                </li>
-              ))}
-            </ol>
-          </details>
-        </article>
-      ))}
+              {!admin &&
+                order.status === "ENTREGUE" &&
+                !exchanges.some((e) => e.orderId === order.id) && (
+                  <button
+                    data-cy="exchange-full-order"
+                    disabled={busy}
+                    onClick={() =>
+                      void action(
+                        () =>
+                          orderGateway.requestExchange(
+                            customerId!,
+                            order.id,
+                            order.items.map((i) => ({
+                              orderItemId: i.id,
+                              quantity: i.quantity,
+                            })),
+                          ),
+                        "Troca integral solicitada.",
+                      )
+                    }
+                  >
+                    Trocar toda a compra
+                  </button>
+                )}
+            </div>
+            <details>
+              <summary>Histórico do pedido</summary>
+              <ol>
+                {order.history.map((h, i) => (
+                  <li key={i}>
+                    {label(h.status)} — {h.description} ({h.actor})
+                  </li>
+                ))}
+              </ol>
+            </details>
+          </article>
+        ))}
       {activeView === "orders" ? (
         <div className="sales-actions">
           <button disabled={page === 0} onClick={() => setPage(page - 1)}>
@@ -366,92 +367,95 @@ export function SalesPanel({ customerId }: { customerId?: string }) {
           <span>
             Página {page + 1} de {Math.max(1, pages)}
           </span>
-          <button disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>
+          <button
+            disabled={page + 1 >= pages}
+            onClick={() => setPage(page + 1)}
+          >
             Próxima
           </button>
         </div>
       ) : null}
       {activeView === "exchanges" ? (
-      <section aria-label="Trocas">
-        <h3>{admin ? "Solicitações de troca" : "Minhas trocas"}</h3>
-        {exchanges.length === 0 && <p>Nenhuma solicitação de troca.</p>}
-        {exchanges.map((ex) => (
-          <article
-            className="sales-card"
-            key={ex.id}
-            data-cy={`exchange-${ex.id}`}
-          >
-            <header>
-              <h4>
-                {ex.orderCode} —{" "}
-                {ex.fullOrder ? "Troca integral" : "Troca parcial"}
-              </h4>
-              <strong data-cy="exchange-status">{label(ex.status)}</strong>
-            </header>
-            {ex.items.map((item) => (
-              <div className="sales-item" key={item.orderItemId}>
-                <span>
-                  {item.name} · {item.size} · {item.quantity} peça(s)
-                </span>
-                {admin && ex.status === "TROCA_AUTORIZADA" && (
-                  <label>
-                    <input
-                      type="checkbox"
-                      data-cy={`restock-${item.orderItemId}`}
-                      checked={restock[item.orderItemId] ?? true}
-                      onChange={(e) =>
-                        setRestock({
-                          ...restock,
-                          [item.orderItemId]: e.target.checked,
-                        })
-                      }
-                    />
-                    Retornar ao estoque
-                  </label>
-                )}
-              </div>
-            ))}
-            {admin && ex.status === "EM_TROCA" && (
-              <button
-                data-cy="authorize-exchange"
-                disabled={busy}
-                onClick={() =>
-                  void action(
-                    () => orderGateway.authorize(ex.id),
-                    "Troca autorizada e cliente notificado.",
-                  )
-                }
-              >
-                Autorizar troca
-              </button>
-            )}
-            {admin && ex.status === "TROCA_AUTORIZADA" && (
-              <button
-                data-cy="receive-exchange"
-                disabled={busy}
-                onClick={() =>
-                  void action(
-                    () =>
-                      orderGateway.receive(
-                        ex.id,
-                        ex.items.map((i) => ({
-                          orderItemId: i.orderItemId,
-                          restock: restock[i.orderItemId] ?? true,
-                        })),
-                      ),
-                    "Recebimento confirmado. Cupom emitido e estoque atualizado.",
-                  )
-                }
-              >
-                Confirmar recebimento dos itens
-              </button>
-            )}
-            {ex.couponId && (
-              <p>Cupom de troca emitido e disponível ao cliente.</p>
-            )}
-          </article>
-        ))}
-      </section>
+        <section aria-label="Trocas">
+          <h3>{admin ? "Solicitações de troca" : "Minhas trocas"}</h3>
+          {exchanges.length === 0 && <p>Nenhuma solicitação de troca.</p>}
+          {exchanges.map((ex) => (
+            <article
+              className="sales-card"
+              key={ex.id}
+              data-cy={`exchange-${ex.id}`}
+            >
+              <header>
+                <h4>
+                  {ex.orderCode} —{" "}
+                  {ex.fullOrder ? "Troca integral" : "Troca parcial"}
+                </h4>
+                <strong data-cy="exchange-status">{label(ex.status)}</strong>
+              </header>
+              {ex.items.map((item) => (
+                <div className="sales-item" key={item.orderItemId}>
+                  <span>
+                    {item.name} · {item.size} · {item.quantity} peça(s)
+                  </span>
+                  {admin && ex.status === "TROCA_AUTORIZADA" && (
+                    <label>
+                      <input
+                        type="checkbox"
+                        data-cy={`restock-${item.orderItemId}`}
+                        checked={restock[item.orderItemId] ?? true}
+                        onChange={(e) =>
+                          setRestock({
+                            ...restock,
+                            [item.orderItemId]: e.target.checked,
+                          })
+                        }
+                      />
+                      Retornar ao estoque
+                    </label>
+                  )}
+                </div>
+              ))}
+              {admin && ex.status === "EM_TROCA" && (
+                <button
+                  data-cy="authorize-exchange"
+                  disabled={busy}
+                  onClick={() =>
+                    void action(
+                      () => orderGateway.authorize(ex.id),
+                      "Troca autorizada e cliente notificado.",
+                    )
+                  }
+                >
+                  Autorizar troca
+                </button>
+              )}
+              {admin && ex.status === "TROCA_AUTORIZADA" && (
+                <button
+                  data-cy="receive-exchange"
+                  disabled={busy}
+                  onClick={() =>
+                    void action(
+                      () =>
+                        orderGateway.receive(
+                          ex.id,
+                          ex.items.map((i) => ({
+                            orderItemId: i.orderItemId,
+                            restock: restock[i.orderItemId] ?? true,
+                          })),
+                        ),
+                      "Recebimento confirmado. Cupom emitido e estoque atualizado.",
+                    )
+                  }
+                >
+                  Confirmar recebimento dos itens
+                </button>
+              )}
+              {ex.couponId && (
+                <p>Cupom de troca emitido e disponível ao cliente.</p>
+              )}
+            </article>
+          ))}
+        </section>
       ) : null}
       {!admin && activeView === "exchanges" && (
         <section aria-label="Meus cupons">

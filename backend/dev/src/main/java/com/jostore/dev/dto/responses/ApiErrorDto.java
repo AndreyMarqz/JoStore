@@ -4,8 +4,8 @@ import java.time.OffsetDateTime;
 import java.util.List;
 
 public record ApiErrorDto(
-        OffsetDateTime timestamp,
-        int status,
-        String code,
-        String message,
-        List<ApiFieldErrorDto> fieldErrors) {}
+    OffsetDateTime timestamp,
+    int status,
+    String code,
+    String message,
+    List<ApiFieldErrorDto> fieldErrors) {}

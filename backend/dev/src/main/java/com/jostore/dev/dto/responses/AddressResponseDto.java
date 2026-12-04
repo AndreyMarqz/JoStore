@@ -1,10 +1,9 @@
 package com.jostore.dev.dto.responses;
 
-import java.util.Set;
-import java.util.UUID;
-
 import com.jostore.dev.model.enums.PurposeEnum;
 import com.jostore.dev.model.enums.StateEnum;
+import java.util.Set;
+import java.util.UUID;
 
 public record AddressResponseDto(
     UUID id,
@@ -20,7 +19,4 @@ public record AddressResponseDto(
     StateEnum state,
     String country,
     String complement,
-    String notes
-) {
-
-}
+    String notes) {}

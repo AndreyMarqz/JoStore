@@ -1,5 +1,9 @@
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { CustomerGatewayError } from "../../services/customerGateway";
+import {
+  orderGateway,
+  type ApiCustomerPreference,
+} from "../../services/orderGateway";
 import { useCustomerGateway } from "../../services/useCustomerGateway";
 import { PasswordField } from "../../components/PasswordField/PasswordField";
 import type {
@@ -57,7 +61,13 @@ const genders = [
 ];
 const phoneTypes = ["Celular", "Residencial", "Comercial"];
 type ProfileSection =
-  "info" | "edit" | "password" | "addresses" | "cards" | "orders";
+  | "info"
+  | "edit"
+  | "password"
+  | "addresses"
+  | "cards"
+  | "preferences"
+  | "orders";
 
 const profileSectionTitles: Record<ProfileSection, string> = {
   info: "Minhas informações",
@@ -65,6 +75,7 @@ const profileSectionTitles: Record<ProfileSection, string> = {
   password: "Alterar senha",
   addresses: "Meus endereços",
   cards: "Meus cartões",
+  preferences: "Preferências de estilo",
   orders: "Meus pedidos",
 };
 
@@ -103,6 +114,11 @@ export function ClientProfilePage({
     confirmPassword: "",
   });
   const [activeSection, setActiveSection] = useState<ProfileSection>("info");
+  const [assistantPreferences, setAssistantPreferences] = useState<
+    ApiCustomerPreference[] | null
+  >(null);
+  const [isSavingAssistantPreferences, setIsSavingAssistantPreferences] =
+    useState(false);
   const pageTitle = profileSectionTitles[activeSection];
   const address = client.addresses[0];
 
@@ -112,6 +128,59 @@ export function ClientProfilePage({
 
   function setFeedback(toast: Exclude<ToastState, null>) {
     onShowToast(toast);
+  }
+
+  useEffect(() => {
+    let isCurrent = true;
+    void orderGateway
+      .assistantPreferences(client.id)
+      .then((preferences) => {
+        if (isCurrent) setAssistantPreferences(preferences);
+      })
+      .catch(() => {
+        if (isCurrent) setAssistantPreferences([]);
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [client.id]);
+
+  function toggleAssistantPreference(categoryId: string) {
+    setAssistantPreferences(
+      (current) =>
+        current?.map((preference) =>
+          preference.categoryId === categoryId
+            ? { ...preference, selected: !preference.selected }
+            : preference,
+        ) ?? current,
+    );
+  }
+
+  async function saveAssistantPreferences() {
+    setIsSavingAssistantPreferences(true);
+    try {
+      const preferences = await orderGateway.updateAssistantPreferences(
+        client.id,
+        (assistantPreferences ?? [])
+          .filter((preference) => preference.selected)
+          .map((preference) => preference.categoryId),
+      );
+      setAssistantPreferences(preferences);
+      setFeedback({
+        variant: "success",
+        title: "Preferências salvas",
+        message:
+          "A JoStore AI considerará estas preferências nas próximas recomendações.",
+      });
+    } catch (error) {
+      setFeedback({
+        variant: "error",
+        title: "Não foi possível salvar",
+        message: errorMessage(error),
+      });
+    } finally {
+      setIsSavingAssistantPreferences(false);
+    }
   }
 
   async function updateAddressZipCode(value: string) {
@@ -339,6 +408,13 @@ export function ClientProfilePage({
             onClick={() => openSection("cards")}
           >
             Meus cartões
+          </button>
+          <button
+            type="button"
+            className={`profile-nav-button${activeSection === "preferences" ? " is-active" : ""}`}
+            onClick={() => openSection("preferences")}
+          >
+            Preferências de estilo
           </button>
           <button
             type="button"
@@ -1055,6 +1131,56 @@ export function ClientProfilePage({
                 </div>
               </form>
             ) : null}
+          </section>
+
+          <section className="profile-panel profile-management-panel">
+            <div className="profile-panel-header">
+              <div>
+                <h2 className="profile-panel-title">Preferências de estilo</h2>
+                <p className="profile-page-subtitle">
+                  Escolha categorias que ajudam a JoStore AI a personalizar suas
+                  recomendações.
+                </p>
+              </div>
+            </div>
+            <div className="assistant-preferences-list">
+              {assistantPreferences?.map((preference) => (
+                <label
+                  className="assistant-preference-option"
+                  key={preference.categoryId}
+                >
+                  <input
+                    type="checkbox"
+                    checked={preference.selected}
+                    onChange={() =>
+                      toggleAssistantPreference(preference.categoryId)
+                    }
+                  />
+                  <span>{preference.categoryName}</span>
+                </label>
+              ))}
+              {assistantPreferences === null ? (
+                <p className="profile-empty-state">Carregando categorias…</p>
+              ) : assistantPreferences.length === 0 ? (
+                <p className="profile-empty-state">
+                  Nenhuma categoria disponível no momento.
+                </p>
+              ) : null}
+            </div>
+            <div className="profile-info-actions">
+              <button
+                type="button"
+                className="order-card-action order-card-action-primary"
+                disabled={
+                  isSavingAssistantPreferences || !assistantPreferences?.length
+                }
+                onClick={() => void saveAssistantPreferences()}
+              >
+                {isSavingAssistantPreferences
+                  ? "Salvando…"
+                  : "Salvar preferências"}
+              </button>
+            </div>
           </section>
 
           <section

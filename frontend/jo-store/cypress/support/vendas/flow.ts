@@ -6,7 +6,9 @@ import {
 } from "../pedidos/fixtures";
 import { openStoreAs, type ApiCustomer } from "../pedidos/session";
 import type { ApiOrder } from "../../../src/services/orderGateway";
-export const api = String(Cypress.expose("apiUrl") ?? "http://localhost:8081/api/v1");
+export const api = String(
+  Cypress.expose("apiUrl") ?? "http://localhost:8081/api/v1",
+);
 export type Sale = {
   customer: ApiCustomer;
   productId: string;
@@ -74,9 +76,10 @@ export function deliver(sale: Sale) {
     "have.text",
     "EM TRANSPORTE",
   );
-  cy.intercept("POST", `${api}/orders/${sale.order.id}/delivery-confirmation`).as(
-    "confirmDelivery",
-  );
+  cy.intercept(
+    "POST",
+    `${api}/orders/${sale.order.id}/delivery-confirmation`,
+  ).as("confirmDelivery");
   cy.slowClick(`[data-cy="order-${sale.order.id}"] [data-cy="deliver-order"]`);
   cy.wait("@confirmDelivery").then(({ response }) => {
     expect(response?.statusCode).to.eq(200);
@@ -106,9 +109,11 @@ export function authorizeAndReceive(sale: Sale) {
   );
   cy.wait(Number(Cypress.expose("uiActionDelayMs") ?? 1200));
   cy.contains('[data-cy="exchange-notification"]', sale.order.code)
-    .find("button").click();
+    .find("button")
+    .click();
   cy.contains('[data-cy="exchange-notification"]', sale.order.code)
-    .find("button").should("not.exist");
+    .find("button")
+    .should("not.exist");
   admin(sale.customer);
   cy.get('[data-cy="sales-view-exchanges"]').click();
   cy.contains('[data-cy^="exchange-"] h4', sale.order.code)

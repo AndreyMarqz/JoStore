@@ -10,9 +10,10 @@
     "preview": "vite preview",
     "cy:open": "cypress open",
     "cy:run": "cypress run",
-    "cy:pedidos": "cypress run --spec \"cypress/e2e/gerenciamento-vendas/**/*.cy.ts\" --expose uiActionDelayMs=1800",
-    "cy:vendas": "cypress run --spec \"cypress/e2e/gerenciamento-vendas/**/*.cy.ts\" --expose uiActionDelayMs=1800",
-    "cy:apresentacao": "cypress open --expose uiActionDelayMs=1800"
+    "cy:pedidos": "cypress run --spec \"cypress/e2e/gerenciamento-vendas/**/*.cy.ts\" --expose uiActionDelayMs=3000",
+    "cy:vendas": "cypress run --spec \"cypress/e2e/gerenciamento-vendas/**/*.cy.ts\" --expose uiActionDelayMs=3000",
+    "cy:ia": "cypress run --spec \"cypress/e2e/recomendacoes-ia/**/*.cy.ts\" --expose uiActionDelayMs=3000",
+    "cy:apresentacao": "cypress open --expose uiActionDelayMs=3000"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

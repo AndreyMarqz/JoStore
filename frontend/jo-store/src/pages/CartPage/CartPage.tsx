@@ -28,7 +28,9 @@ function formatReservationTime(remainingMilliseconds: number) {
 
 function ReservationNotice({ cartSnapshot }: { cartSnapshot: ApiCart }) {
   const [currentTime, setCurrentTime] = useState(() => Date.now());
-  const [snapshotReceivedAt, setSnapshotReceivedAt] = useState(() => Date.now());
+  const [snapshotReceivedAt, setSnapshotReceivedAt] = useState(() =>
+    Date.now(),
+  );
 
   useEffect(() => {
     const receivedAt = Date.now();
@@ -64,7 +66,9 @@ function ReservationNotice({ cartSnapshot }: { cartSnapshot: ApiCart }) {
         </svg>
       </div>
       <div className="cart-reservation-content">
-        <span className="cart-reservation-eyebrow">Itens reservados para você</span>
+        <span className="cart-reservation-eyebrow">
+          Itens reservados para você
+        </span>
         <strong>
           Finalize a compra em{" "}
           <time dateTime={`PT${Math.ceil(remainingMilliseconds / 1000)}S`}>
@@ -72,10 +76,12 @@ function ReservationNotice({ cartSnapshot }: { cartSnapshot: ApiCart }) {
           </time>
         </strong>
         <p>
-          Reserva até {expirationTime.toLocaleTimeString("pt-BR", {
+          Reserva até{" "}
+          {expirationTime.toLocaleTimeString("pt-BR", {
             hour: "2-digit",
             minute: "2-digit",
-          })}. O prazo é renovado a cada inclusão de produto.
+          })}
+          . O prazo é renovado a cada inclusão de produto.
         </p>
       </div>
       {isExpiringSoon ? (

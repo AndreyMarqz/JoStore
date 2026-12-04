@@ -38,21 +38,21 @@ Os testes usam somente `jostore_e2e`, porta 5433. As tarefas de fixtures recusam
 
 ## Rastreabilidade do roteiro
 
-| Cenário | Requisitos do DRS | Automação |
-|---|---|---|
-| Inclusão, quantidade, exclusão, indisponibilidade | RF0031, RF0032, RN0031 | pedidos/gerenciar-itens-no-carrinho |
-| Frete e checkout | RF0033, RF0034 | pedidos/iniciar-checkout-e-calcular-frete |
-| Endereço e cartão existentes/novos, salvar no perfil opcional | RF0035, RF0036, RN0023, RN0024, RN0025 | pedidos e vendas/checkout |
-| Dois cartões e mínimo de R$ 10,00 | RN0034 | pedidos/cartoes-e-rateio |
-| Promocional único, cartão abaixo de R$ 10,00 com cupom, diferença e excesso desnecessário | RF0037, RN0033, RN0035, RN0036 | pedidos/cupons-e-pagamentos |
-| Criação EM PROCESSAMENTO e log | RF0038, RNF0012 | pedidos/finalizar-pedido |
-| Aprovação/reprovação, reserva e baixa | RN0037, RN0038, RN0028, RF0053 | vendas/pagamentos |
-| Aviso, expiração e revalidação | RN0032, RN0044, RN0045, RNF0042 | vendas/carrinho |
-| Despacho e entrega | RF0039, RF0040, RN0039, RN0040 | vendas/administracao |
-| Troca parcial/integral, autorização e consulta | RF0041, RF0042, RF0043, RN0041, RN0043 | vendas/trocas |
-| Recebimento, cupom, reentrada e notificação | RF0044, RF0045, RF0054, RN0042, RN0046 | vendas/trocas |
-| Reutilização do cupom | RF0037, RF0045 | vendas/trocas |
-| Concorrência, idempotência, persistência de correção e consulta <1s | RN0031, RN0032, RNF0011 | SalesLifecycleIntegrationTest |
+| Cenário                                                                                   | Requisitos do DRS                      | Automação                                 |
+| ----------------------------------------------------------------------------------------- | -------------------------------------- | ----------------------------------------- |
+| Inclusão, quantidade, exclusão, indisponibilidade                                         | RF0031, RF0032, RN0031                 | pedidos/gerenciar-itens-no-carrinho       |
+| Frete e checkout                                                                          | RF0033, RF0034                         | pedidos/iniciar-checkout-e-calcular-frete |
+| Endereço e cartão existentes/novos, salvar no perfil opcional                             | RF0035, RF0036, RN0023, RN0024, RN0025 | pedidos e vendas/checkout                 |
+| Dois cartões e mínimo de R$ 10,00                                                         | RN0034                                 | pedidos/cartoes-e-rateio                  |
+| Promocional único, cartão abaixo de R$ 10,00 com cupom, diferença e excesso desnecessário | RF0037, RN0033, RN0035, RN0036         | pedidos/cupons-e-pagamentos               |
+| Criação EM PROCESSAMENTO e log                                                            | RF0038, RNF0012                        | pedidos/finalizar-pedido                  |
+| Aprovação/reprovação, reserva e baixa                                                     | RN0037, RN0038, RN0028, RF0053         | vendas/pagamentos                         |
+| Aviso, expiração e revalidação                                                            | RN0032, RN0044, RN0045, RNF0042        | vendas/carrinho                           |
+| Despacho e entrega                                                                        | RF0039, RF0040, RN0039, RN0040         | vendas/administracao                      |
+| Troca parcial/integral, autorização e consulta                                            | RF0041, RF0042, RF0043, RN0041, RN0043 | vendas/trocas                             |
+| Recebimento, cupom, reentrada e notificação                                               | RF0044, RF0045, RF0054, RN0042, RN0046 | vendas/trocas                             |
+| Reutilização do cupom                                                                     | RF0037, RF0045                         | vendas/trocas                             |
+| Concorrência, idempotência, persistência de correção e consulta <1s                       | RN0031, RN0032, RNF0011                | SalesLifecycleIntegrationTest             |
 
 ## Divergências documentais e decisões
 

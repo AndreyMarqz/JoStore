@@ -124,8 +124,7 @@ function viewFromPath(pathname: string): ViewMode {
   if (/^\/produto\/[^/]+$/.test(path)) return "product";
   return (
     (Object.entries(pathsByView).find(([, value]) => value === path)?.[0] as
-      | ViewMode
-      | undefined) ?? "home"
+      ViewMode | undefined) ?? "home"
   );
 }
 
@@ -187,15 +186,22 @@ function App() {
         const cart = await orderGateway.getCart(activeClient!.id);
         if (!active) return;
         setCartSnapshot(cart);
-        setCartItems(current => {
+        setCartItems((current) => {
           const next = mapCart(cart);
-          return JSON.stringify(current) === JSON.stringify(next) ? current : next;
+          return JSON.stringify(current) === JSON.stringify(next)
+            ? current
+            : next;
         });
-      } catch { /* A próxima interação apresentará o erro da API. */ }
+      } catch {
+        /* A próxima interação apresentará o erro da API. */
+      }
     }
     void refreshCart();
     const timer = window.setInterval(() => void refreshCart(), 2000);
-    return () => { active = false; window.clearInterval(timer); };
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
   }, [activeClient?.id, currentView]);
 
   function navigate(
@@ -212,7 +218,8 @@ function App() {
     function handlePopState() {
       const view = viewFromPath(window.location.pathname);
       if (view === "product") {
-        const productId = window.location.pathname.match(/^\/produto\/([^/]+)$/)?.[1];
+        const productId =
+          window.location.pathname.match(/^\/produto\/([^/]+)$/)?.[1];
         const product = productSections
           .flatMap((section) => section.products)
           .find((item) => productSlug(item) === productId);
@@ -341,7 +348,8 @@ function App() {
       return;
     }
 
-    void orderGateway.getCart(activeClient.id)
+    void orderGateway
+      .getCart(activeClient.id)
       .then((cart) => {
         setCartItems(mapCart(cart));
       })
@@ -463,7 +471,14 @@ function App() {
     : subtotal + shippingTotal;
 
   useEffect(() => {
-    if (!activeClient || currentView !== "checkout" || !checkoutAddressId || isSubmittingOrder || cartItems.length === 0) return;
+    if (
+      !activeClient ||
+      currentView !== "checkout" ||
+      !checkoutAddressId ||
+      isSubmittingOrder ||
+      cartItems.length === 0
+    )
+      return;
     let cancelled = false;
     void orderGateway
       .quote(activeClient.id, checkoutAddressId, selectedCouponIds)
@@ -473,13 +488,24 @@ function App() {
       .catch((error) => {
         if (!cancelled && !orderSubmission.current) {
           setCheckoutQuote(null);
-          setToast({ variant: "error", title: "Revise a compra", message: error.message });
+          setToast({
+            variant: "error",
+            title: "Revise a compra",
+            message: error.message,
+          });
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [activeClient?.id, checkoutAddressId, currentView, selectedCouponIds.join("|"), cartItems, isSubmittingOrder]);
+  }, [
+    activeClient?.id,
+    checkoutAddressId,
+    currentView,
+    selectedCouponIds.join("|"),
+    cartItems,
+    isSubmittingOrder,
+  ]);
 
   function openProductModal(product: ProductCard) {
     setSelectedProduct(product);
@@ -578,7 +604,9 @@ function App() {
 
     setCheckoutQuote(null);
     setCheckoutAddressId(
-      activeClient?.addresses.find((address) => address.roles.includes("Entrega"))?.id ?? "",
+      activeClient?.addresses.find((address) =>
+        address.roles.includes("Entrega"),
+      )?.id ?? "",
     );
     setIsCouponModalOpen(false);
     navigate("checkout");
@@ -592,12 +620,15 @@ function App() {
     }
 
     if (selectedCouponIds.includes(couponId)) {
-      setSelectedCouponIds((current) => current.filter((id) => id !== couponId));
+      setSelectedCouponIds((current) =>
+        current.filter((id) => id !== couponId),
+      );
       return;
     }
 
     const alreadyHasPromotional = availableCoupons.some(
-      (item) => selectedCouponIds.includes(item.id) && item.type === "PROMOCIONAL",
+      (item) =>
+        selectedCouponIds.includes(item.id) && item.type === "PROMOCIONAL",
     );
     if (coupon.type === "PROMOCIONAL" && alreadyHasPromotional) {
       setToast({
@@ -637,8 +668,8 @@ function App() {
         message: selectedCouponWasRemoved
           ? "O cupom selecionado não foi aplicado porque os cupons de maior valor já cobrem a compra."
           : removedIds.length > 1
-          ? `${removedIds.length} cupons de menor valor foram removidos porque a compra já está coberta.`
-          : "1 cupom de menor valor foi removido porque a compra já está coberta.",
+            ? `${removedIds.length} cupons de menor valor foram removidos porque a compra já está coberta.`
+            : "1 cupom de menor valor foi removido porque a compra já está coberta.",
       });
     }
   }
@@ -810,7 +841,9 @@ function App() {
       });
       openHomePage();
     } catch (error) {
-      const refreshedCart = await orderGateway.getCart(activeClient.id).catch(() => null);
+      const refreshedCart = await orderGateway
+        .getCart(activeClient.id)
+        .catch(() => null);
       if (refreshedCart) setCartItems(mapCart(refreshedCart));
       setToast({
         variant: "error",
@@ -907,7 +940,9 @@ function App() {
             onRemoveItem={handleRemoveCartItem}
             subtotal={subtotal}
             shippingTotal={checkoutQuote?.shipping ?? shippingTotal}
-            couponDiscountTotal={checkoutQuote?.couponDiscount ?? couponDiscountTotal}
+            couponDiscountTotal={
+              checkoutQuote?.couponDiscount ?? couponDiscountTotal
+            }
             finalTotal={checkoutQuote?.total ?? finalTotal}
             selectedCouponsCount={selectedCouponIds.length}
             onProceedToCheckout={openCheckoutPage}
@@ -920,7 +955,9 @@ function App() {
             selectedCouponsCount={selectedCouponIds.length}
             subtotal={subtotal}
             shippingTotal={checkoutQuote?.shipping ?? shippingTotal}
-            couponDiscountTotal={checkoutQuote?.couponDiscount ?? couponDiscountTotal}
+            couponDiscountTotal={
+              checkoutQuote?.couponDiscount ?? couponDiscountTotal
+            }
             finalTotal={checkoutQuote?.total ?? finalTotal}
             onBackToCart={openCartPage}
             onOpenCoupons={openCouponModal}
@@ -930,7 +967,9 @@ function App() {
               )
             }
             onShowToast={setToast}
-            onDeliveryAddressSelected={(address) => setCheckoutAddressId(address.id)}
+            onDeliveryAddressSelected={(address) =>
+              setCheckoutAddressId(address.id)
+            }
             onConfirmPurchase={handleConfirmPurchase}
             isSubmitting={isSubmittingOrder}
           />
@@ -996,7 +1035,7 @@ function App() {
         onToggleCoupon={handleToggleCoupon}
       />
 
-      <ChatbotWidget />
+      <ChatbotWidget customerId={activeClient?.id} />
     </div>
   );
 }
