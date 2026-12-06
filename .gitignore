@@ -1,0 +1,16 @@
+# Arquivos temporários gerados durante a elaboração de documentos
+/.tmp/
+/.tmp-*
+
+# Cache Python e arquivos locais do IntelliJ
+__pycache__/
+*.py[cod]
+/.idea/
+
+# Logs de execução
+*.log
+/backend/dev/logs/
+
+# Estrutura antiga de exemplo do Cypress na raiz
+/cypress/
+/cypress.config.js
