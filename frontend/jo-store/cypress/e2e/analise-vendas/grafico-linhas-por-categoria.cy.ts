@@ -1,5 +1,5 @@
 // Pausas intencionais para que a apresentação acompanhe cada ação no runner.
-const presentationDelay = Number(Cypress.expose("uiActionDelayMs") ?? 3000);
+const presentationDelay = Number(Cypress.expose("uiActionDelayMs") ?? 1000);
 const categories = {
   camisas: "40000000-0000-0000-0000-000000000001",
   camisetas: "40000000-0000-0000-0000-000000000002",

@@ -1,0 +1,22 @@
+ENTREGA FINAL — JOSTORE
+
+Aluno: Andrey Marques
+
+Link para os artefatos no Google Drive:
+COLE AQUI O LINK DA PASTA DO GOOGLE DRIVE
+
+Organização dos artefatos:
+
+- Documentação: Documento de Visão de Projeto (DVP), estimativa do projeto,
+  especificação do caso de uso de Gestão de Vendas e plano de testes.
+- Código-fonte: projeto JoStore, organizado em backend/dev, com a API e as
+  migrations do banco de dados, e frontend/jo-store, com a aplicação web.
+- Testes: testes automatizados do back-end e testes Cypress em
+  frontend/jo-store/cypress.
+- Instruções de execução: arquivo README.md na raiz do projeto, com informações
+  sobre requisitos de ambiente e execução local.
+- Diagramas e documentação complementar: arquivos disponíveis em docs/ e na
+  documentação do projeto.
+
+Observação: ajuste esta descrição para corresponder à organização e aos arquivos
+que forem efetivamente disponibilizados no Google Drive antes do envio.

@@ -131,13 +131,13 @@ const resetAnalyticsFixtures = () =>
     const toBeDelivered = "90000000-0000-0000-0000-000000000104";
     await client.query("BEGIN");
     try {
-      // A massa visual das migrations V12/V13 nÃ£o participa dos cenÃ¡rios
-      // determinÃ­sticos desta spec. Ela permanece exclusiva ao banco principal.
+      // Remova apenas a massa de demonstração no banco isolado de testes,
+      // para que as somas dependam exclusivamente dos pedidos desta fixture.
       await client.query(
-        "DELETE FROM historico_pedidos h USING pedidos p WHERE h.order_id = p.ped_id AND p.ped_codigo LIKE 'PED-ANL-%'",
+        "DELETE FROM historico_pedidos h USING pedidos p WHERE h.order_id = p.ped_id AND (p.ped_codigo LIKE 'PED-ANL-%' OR p.ped_codigo LIKE 'PED-FINAL-%')",
       );
       await client.query(
-        "DELETE FROM pedidos WHERE ped_codigo LIKE 'PED-ANL-%'",
+        "DELETE FROM pedidos WHERE ped_codigo LIKE 'PED-ANL-%' OR ped_codigo LIKE 'PED-FINAL-%'",
       );
       await client.query(
         "DELETE FROM historico_pedidos WHERE order_id = ANY($1::uuid[])",
@@ -218,7 +218,7 @@ const markAnalyticsOrderDelivered = () =>
 export default defineConfig({
   expose: {
     apiUrl,
-    uiActionDelayMs: Number(process.env.CYPRESS_UI_ACTION_DELAY_MS ?? "3000"),
+    uiActionDelayMs: Number(process.env.CYPRESS_UI_ACTION_DELAY_MS ?? "1000"),
   },
   trashAssetsBeforeRuns: false,
   defaultCommandTimeout: 10000,

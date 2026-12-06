@@ -72,5 +72,5 @@ export function openStoreAs(customer: ApiCustomer, path = "/") {
   });
   cy.wait("@loadE2eCart").its("response.statusCode").should("eq", 200);
   cy.wait("@loadE2eProducts").its("response.statusCode").should("eq", 200);
-  cy.wait(Number(Cypress.expose("uiActionDelayMs") ?? 1800));
+  cy.wait(Number(Cypress.expose("uiActionDelayMs") ?? 1000));
 }

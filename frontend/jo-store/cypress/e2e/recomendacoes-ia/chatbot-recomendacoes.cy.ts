@@ -69,7 +69,7 @@ describe("RNF0044 - Chatbot de recomendação com IA generativa", () => {
 
     cy.contains("Jaqueta Urban").should("be.visible");
     cy.contains("Essa resposta foi útil?").should("be.visible");
-    cy.wait(Number(Cypress.expose("uiActionDelayMs") ?? 3000));
+    cy.wait(Number(Cypress.expose("uiActionDelayMs") ?? 1000));
     cy.contains("button", "Útil").click();
     cy.wait("@assistantFeedback");
     cy.contains("Obrigado pela avaliação.").should("be.visible");

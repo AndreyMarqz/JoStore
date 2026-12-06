@@ -18,7 +18,7 @@ import {
 } from "../../support/vendas/flow";
 
 const presentationDelay = () =>
-  Number(Cypress.expose("uiActionDelayMs") ?? 1800);
+  Number(Cypress.expose("uiActionDelayMs") ?? 1000);
 
 function openCheckout(customer: Parameters<typeof openStoreAs>[0]) {
   openStoreAs(customer);
@@ -60,7 +60,8 @@ describe("Roteiro de demonstração — Gerenciar Vendas Eletrônicas", () => {
                 .last()
                 .clear()
                 .type("197.90");
-              cy.slowClick('[data-cy="checkout-confirm-payment"]');
+              cy.wait(presentationDelay());
+              cy.get('[data-cy="checkout-confirm-payment"]').click();
               cy.contains(/cada cartão deve pagar ao menos R\$ 10,00/i).should(
                 "be.visible",
               );
@@ -104,13 +105,17 @@ describe("Roteiro de demonstração — Gerenciar Vendas Eletrônicas", () => {
             cy.intercept("POST", `${api}/customers/${withCard.id}/orders`).as(
               "orderWithPromoCoupon",
             );
-            cy.slowClick('[data-cy="checkout-confirm-payment"]');
-            cy.wait("@orderWithPromoCoupon")
-              .its("response.statusCode")
-              .should("eq", 201);
-            cy.contains(/registrado com status EM PROCESSAMENTO/i).should(
-              "be.visible",
-            );
+            cy.get('[data-cy="checkout-final-total"]').should("contain", "6,90");
+            cy.wait(presentationDelay());
+            cy.get('[data-cy="checkout-confirm-payment"]').click();
+            cy.wait("@orderWithPromoCoupon").then(({ response }) => {
+              expect(response?.statusCode).to.eq(201);
+              expect(response?.body.status).to.eq("EM_PROCESSAMENTO");
+              const order = response!.body;
+              profile(withCard);
+              cy.get(`[data-cy="order-${order.id}"]`).should("contain", order.code);
+            });
+            cy.wait(presentationDelay());
           }),
         ),
       ),

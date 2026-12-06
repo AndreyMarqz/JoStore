@@ -107,7 +107,7 @@ export function authorizeAndReceive(sale: Sale) {
   cy.contains('[data-cy="exchange-notification"]', sale.order.code).should(
     "be.visible",
   );
-  cy.wait(Number(Cypress.expose("uiActionDelayMs") ?? 1200));
+  cy.wait(Number(Cypress.expose("uiActionDelayMs") ?? 1000));
   cy.contains('[data-cy="exchange-notification"]', sale.order.code)
     .find("button")
     .click();

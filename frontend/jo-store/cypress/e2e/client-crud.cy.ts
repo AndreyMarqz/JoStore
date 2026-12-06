@@ -89,7 +89,7 @@ describe("CRUD de clientes", () => {
         .click();
     openPasswordSection();
     const passwordPanel = () =>
-      cy.get(".profile-page--password > .profile-panel:visible");
+      cy.contains(".profile-page--password .profile-panel", "Alterar senha").filter(":visible");
     const passwordFields = () => passwordPanel().find(".password-field input");
     const submitPassword = () =>
       passwordPanel().find('button[type="submit"]').click();
@@ -294,7 +294,7 @@ describe("CRUD de clientes", () => {
     cy.contains("button", "Limpar").click();
     cy.contains("label", "Nome").find("input").type("Cliente inexistente");
     cy.contains("button", "Consultar").click();
-    cy.contains("Nenhum cliente cadastrado").should("be.visible");
+    cy.contains(/nenhum cliente encontrado/i).should("be.visible");
   });
 
   it("RNF0035 - rejeita CPF/e-mail duplicados e gera código único para outro cliente", () => {
